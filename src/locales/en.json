@@ -108,6 +108,7 @@
   "dxf_binaire": "\"{fichier}\" is a binary DXF, which is not supported: save it as ASCII DXF.",
   "dxf_tronque": "This DXF stops before its normal end: elements may be missing. Compare with the original drawing.",
   "fermer": "Close",
+  "action_quitter": "Quit",
   "a_propos": "About",
   "zoom_aide": "Wheel: zoom. Drag: move the view.",
   "licence": "LGPL-2.1 license. Independent project, not affiliated with LightBurn Software.",

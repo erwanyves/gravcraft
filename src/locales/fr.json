@@ -108,6 +108,7 @@
   "dxf_binaire": "« {fichier} » est un DXF binaire, non pris en charge : enregistrez-le en DXF ASCII.",
   "dxf_tronque": "Ce DXF s'arrête avant sa fin normale : des éléments manquent peut-être. Comparez avec le dessin original.",
   "fermer": "Fermer",
+  "action_quitter": "Quitter",
   "a_propos": "À propos",
   "zoom_aide": "Molette : zoom. Glisser : déplacer la vue.",
   "licence": "Licence LGPL-2.1. Projet indépendant, sans lien avec LightBurn Software.",

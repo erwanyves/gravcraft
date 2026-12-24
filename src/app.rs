@@ -40,6 +40,13 @@ enum Suite {
     Exporter,
 }
 
+/// Boîte de fichier demandée, ouverte une fois l'image dessinée.
+#[derive(Clone, Copy, PartialEq)]
+enum Choix {
+    Ouvrir,
+    Exporter,
+}
+
 struct Calcul {
     etat: Etat,
     suite: Suite,
@@ -76,6 +83,8 @@ pub struct App {
     refus: Vec<String>,
     boite: Option<(String, Vec<String>)>,
     a_propos: bool,
+    choix: Option<Choix>,
+    fermeture: bool,
     icone: egui::TextureHandle,
     accueil: Option<Accueil>,
     maj: Maj,
@@ -116,6 +125,8 @@ impl App {
             refus: vec![],
             boite: None,
             a_propos: false,
+            choix: None,
+            fermeture: false,
             icone: accueil::image(ctx, "icone", include_bytes!("../assets/gravcraft.png")),
             accueil: None,
             maj,
@@ -180,8 +191,17 @@ impl App {
         self.refus.clear();
     }
 
-    fn demander_ouverture(&mut self) {
-        let mut d = rfd::FileDialog::new().set_title(tr("ouvrir_titre")).add_filter("SVG, DXF", &EXTENSIONS);
+    /// Les boîtes sont rattachées à la fenêtre : sans cela, Windows peut les
+    /// cacher derrière elle, et l'application paraît bloquée.
+    fn choisir_fichier(&mut self, choix: Choix, fenetre: &eframe::Frame) {
+        match choix {
+            Choix::Ouvrir => self.demander_ouverture(fenetre),
+            Choix::Exporter => self.demander_export(fenetre),
+        }
+    }
+
+    fn demander_ouverture(&mut self, fenetre: &eframe::Frame) {
+        let mut d = rfd::FileDialog::new().set_parent(fenetre).set_title(tr("ouvrir_titre")).add_filter("SVG, DXF", &EXTENSIONS);
         if Path::new(&self.reglages.dossier).is_dir() {
             d = d.set_directory(&self.reglages.dossier);
         }
@@ -253,17 +273,34 @@ impl App {
     fn fini(&mut self, suite: Suite) {
         self.curseur = self.resultat.as_ref().map_or(0, |r| r.parcours.mouvements);
         if suite == Suite::Exporter {
-            let defaut = self.document.as_ref().unwrap().chemin.with_extension("gc");
-            let mut d = rfd::FileDialog::new()
-                .set_title(tr("export_titre"))
-                .add_filter("G-code", &["gc", "gcode", "nc"])
-                .set_file_name(defaut.file_name().unwrap_or_default().to_string_lossy());
-            if let Some(p) = defaut.parent().filter(|p| p.is_dir()) {
-                d = d.set_directory(p);
-            }
-            if let Some(chemin) = d.save_file() {
-                self.exporter(&chemin);
-            }
+            self.choix = Some(Choix::Exporter);
+        }
+    }
+
+    fn demander_export(&mut self, fenetre: &eframe::Frame) {
+        let Some(defaut) = self.document.as_ref().map(|d| d.chemin.with_extension("gc")) else { return };
+        let mut d = rfd::FileDialog::new()
+            .set_parent(fenetre)
+            .set_title(tr("export_titre"))
+            .add_filter("G-code", &["gc", "gcode", "nc"])
+            .set_file_name(defaut.file_name().unwrap_or_default().to_string_lossy());
+        if let Some(p) = defaut.parent().filter(|p| p.is_dir()) {
+            d = d.set_directory(p);
+        }
+        if let Some(chemin) = d.save_file() {
+            self.exporter(&chemin);
+        }
+    }
+
+    /// Fermeture demandée (croix, Alt+F4, Quitter) : les réglages sont écrits
+    /// tout de suite, et un pilote graphique bloqué ne retient pas le programme.
+    fn fermer(&mut self) {
+        if !std::mem::replace(&mut self.fermeture, true) {
+            self.enregistrer_reglages();
+            std::thread::spawn(|| {
+                std::thread::sleep(std::time::Duration::from_secs(3));
+                std::process::exit(0);
+            });
         }
     }
 
@@ -315,7 +352,7 @@ impl App {
         };
         ui.horizontal_wrapped(|ui| {
             if bouton(ui, "action_ouvrir", true, Some((Modifiers::COMMAND, Key::O))) {
-                self.demander_ouverture();
+                self.choix = Some(Choix::Ouvrir);
             }
             if bouton(ui, "action_recharger", self.document.is_some(), Some((Modifiers::NONE, Key::F5))) {
                 self.recharger(None);
@@ -336,6 +373,9 @@ impl App {
             }
             if ui.button(tr("a_propos")).clicked() {
                 self.a_propos = true;
+            }
+            if ui.button(tr("action_quitter")).clicked() || raccourci(Key::Q, Modifiers::COMMAND) {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             }
         });
     }
@@ -674,8 +714,13 @@ impl App {
 }
 
 impl eframe::App for App {
-    fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
+    fn update(&mut self, ctx: &egui::Context, fenetre: &mut eframe::Frame) {
         self.interface(ctx);
+        if ctx.input(|i| i.viewport().close_requested()) {
+            self.fermer();
+        } else if let Some(choix) = self.choix.take() {
+            self.choisir_fichier(choix, fenetre);
+        }
     }
     fn on_exit(&mut self, _: Option<&eframe::glow::Context>) {
         self.enregistrer_reglages();
