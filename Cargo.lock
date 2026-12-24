@@ -1323,7 +1323,7 @@ dependencies = [
 
 [[package]]
 name = "gravcraft"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cargo-packager-updater",
  "dirs 6.0.0",

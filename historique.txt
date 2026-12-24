@@ -1,1 +1,2 @@
+0.1.1	correction
 0.1.0	en: First version of GravCraft, a native application for Windows, Linux and macOS. Open an SVG or DXF drawing, set one layer per color, preview the path read back from the G-code, and export a checked GRBL program.	fr: Première version de GravCraft, application native pour Windows, Linux et macOS. Ouvrez un dessin SVG ou DXF, réglez un calque par couleur, voyez le parcours relu dans le G-code, puis exportez un programme GRBL contrôlé.
