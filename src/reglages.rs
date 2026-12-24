@@ -33,6 +33,8 @@ pub struct Reglages {
     /// Dernier dossier ouvert.
     pub dossier: String,
     pub chercher_maj: bool,
+    /// Version que l'alerte de démarrage ne propose plus ; vide : aucune.
+    pub version_ignoree: String,
     /// Écran d'accueil au démarrage.
     pub accueil: bool,
 }
@@ -48,6 +50,7 @@ impl Default for Reglages {
             vitesse_mm_s: false,
             dossier: String::new(),
             chercher_maj: true,
+            version_ignoree: String::new(),
             accueil: true,
         }
     }

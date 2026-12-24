@@ -119,10 +119,25 @@ struct Calcul {
 
 enum Maj {
     Rien,
-    Recherche(Receiver<Option<maj::Disponible>>),
+    /// `demandee` : par le bouton, qui dit toujours ce qu'il a trouvé.
+    Recherche { demandee: bool, fin: Receiver<Result<Option<maj::Disponible>, String>> },
+    /// Réponse au bouton, montrée à côté de lui.
+    Reponse(String),
     Proposee(maj::Disponible),
     Installation(Receiver<Result<(), String>>),
     Bilan(String),
+}
+
+impl Maj {
+    fn chercher(ctx: &egui::Context, demandee: bool) -> Self {
+        let (tx, fin) = channel();
+        let ctx = ctx.clone();
+        std::thread::spawn(move || {
+            let _ = tx.send(maj::chercher());
+            ctx.request_repaint();
+        });
+        Maj::Recherche { demandee, fin }
+    }
 }
 
 pub struct App {
@@ -198,14 +213,7 @@ impl App {
         let chemin_matieres = dossier.join("matieres.json");
         let (matieres, avis_matieres) = matieres::lire(&chemin_matieres);
         let maj = if reglages.chercher_maj && maj::possible() {
-            let (tx, rx) = channel();
-            let ctx = ctx.clone();
-            std::thread::spawn(move || {
-                // Hors ligne : sans importance, on réessaiera au prochain lancement.
-                let _ = tx.send(maj::chercher().ok().flatten());
-                ctx.request_repaint();
-            });
-            Maj::Recherche(rx)
+            Maj::chercher(ctx, false)
         } else {
             Maj::Rien
         };
@@ -1261,11 +1269,21 @@ impl App {
 
     fn bandeau_maj(&mut self, ctx: &egui::Context) {
         match &self.maj {
-            Maj::Recherche(rx) => match rx.try_recv() {
-                Ok(Some(d)) => self.maj = Maj::Proposee(d),
-                Ok(None) => self.maj = Maj::Rien,
-                Err(_) => {}
-            },
+            Maj::Recherche { demandee, fin } => {
+                let demandee = *demandee;
+                match fin.try_recv() {
+                    Ok(Ok(Some(d))) if demandee || d.version != self.reglages.version_ignoree => {
+                        // Le bandeau est sous la fenêtre « À propos ».
+                        self.a_propos &= !demandee;
+                        self.maj = Maj::Proposee(d);
+                    }
+                    Ok(Ok(None)) if demandee => self.maj = Maj::Reponse(tr("maj_a_jour").into()),
+                    Ok(Err(e)) if demandee => self.maj = Maj::Reponse(remplir(tr("maj_introuvable"), &[("erreur", e)])),
+                    // Au démarrage, hors ligne : sans importance, on réessaiera au prochain lancement.
+                    Ok(_) => self.maj = Maj::Rien,
+                    Err(_) => {}
+                }
+            }
             Maj::Installation(rx) => {
                 if let Ok(r) = rx.try_recv() {
                     self.maj = Maj::Bilan(match r {
@@ -1276,16 +1294,19 @@ impl App {
             }
             _ => {}
         }
-        if matches!(self.maj, Maj::Rien | Maj::Recherche(_)) {
+        if matches!(self.maj, Maj::Rien | Maj::Recherche { .. } | Maj::Reponse(_)) {
             return;
         }
+        // L'installeur ferme GravCraft : pas avec un travail non enregistré.
+        let libre = !self.modifie() && self.calcul.is_none();
         let mut suite = None;
         egui::TopBottomPanel::top("maj").show(ctx, |ui| {
             ui.horizontal(|ui| match &self.maj {
                 Maj::Proposee(d) => {
                     ui.strong(remplir(tr("maj_disponible"), &[("version", d.version.clone())]));
                     if d.installable() {
-                        if ui.button(tr("maj_installer")).clicked() {
+                        let b = ui.add_enabled(libre, egui::Button::new(tr("maj_installer")));
+                        if b.on_disabled_hover_text(tr("maj_enregistrer_avant")).clicked() {
                             let (tx, rx) = channel();
                             let (d, ctx) = (d.clone(), ctx.clone());
                             std::thread::spawn(move || {
@@ -1294,10 +1315,15 @@ impl App {
                             });
                             suite = Some(Maj::Installation(rx));
                         }
+                        ui.hyperlink_to(tr("maj_nouveautes"), maj::PAGE);
                     } else {
                         ui.hyperlink_to(tr("maj_page"), maj::PAGE);
                     }
                     if ui.button(tr("maj_plus_tard")).clicked() {
+                        suite = Some(Maj::Rien);
+                    }
+                    if ui.button(tr("maj_ignorer")).clicked() {
+                        self.reglages.version_ignoree = d.version.clone();
                         suite = Some(Maj::Rien);
                     }
                 }
@@ -1509,7 +1535,19 @@ impl App {
                 });
                 ui.checkbox(&mut self.reglages.accueil, tr("accueil_montrer"));
                 if maj::possible() {
-                    ui.checkbox(&mut self.reglages.chercher_maj, tr("maj_verifier"));
+                    ui.horizontal_wrapped(|ui| {
+                        ui.checkbox(&mut self.reglages.chercher_maj, tr("maj_verifier"));
+                        let libre = matches!(self.maj, Maj::Rien | Maj::Reponse(_) | Maj::Proposee(_));
+                        if ui.add_enabled(libre, egui::Button::new(tr("maj_maintenant"))).clicked() {
+                            self.reglages.version_ignoree.clear();
+                            self.maj = Maj::chercher(ctx, true);
+                        }
+                        match &self.maj {
+                            Maj::Recherche { .. } => drop(ui.spinner()),
+                            Maj::Reponse(t) => drop(ui.label(t)),
+                            _ => {}
+                        }
+                    });
                 }
                 ui.separator();
                 egui::ScrollArea::vertical().max_height(300.0).show(ui, |ui| {
@@ -1522,6 +1560,9 @@ impl App {
             });
             if r.inner || r.should_close() {
                 self.a_propos = false;
+                if matches!(self.maj, Maj::Reponse(_)) {
+                    self.maj = Maj::Rien;
+                }
             }
         }
     }
@@ -1799,6 +1840,27 @@ mod tests {
         }
     }
 
+    /// Le bouton dit toujours ce qu'il a trouvé ; au démarrage, rien ne
+    /// s'affiche sans nouvelle version.
+    #[test]
+    fn recherche_de_version() {
+        let mut b = Banc::new("maj");
+        for (demandee, trouve) in [(false, Ok(None)), (false, Err("hors ligne".into())), (true, Ok(None)), (true, Err("hors ligne".into()))] {
+            let (tx, fin) = channel();
+            b.app.a_propos = demandee;
+            b.app.maj = Maj::Recherche { demandee, fin };
+            b.image(vec![]);
+            assert!(matches!(b.app.maj, Maj::Recherche { .. }));
+            tx.send(trouve).unwrap();
+            b.image(vec![]);
+            match &b.app.maj {
+                Maj::Reponse(t) => assert!(demandee && !t.contains('{'), "{t}"),
+                Maj::Rien => assert!(!demandee),
+                _ => panic!("état inattendu"),
+            }
+        }
+    }
+
     #[test]
     fn export_complet() {
         let mut b = Banc::new("export");
@@ -1925,6 +1987,13 @@ mod tests {
         b.app.annuler_placement();
         b.image(vec![]);
         assert_eq!((b.doc().position, b.doc().forme.rotation), (q, 0.0));
+        // Avec Alt, à peu près le même geste tombe sur un multiple de 15°.
+        b.modificateurs = Modifiers::ALT;
+        glisser(&mut b, de, a + egui::vec2(6.0, 3.0));
+        b.modificateurs = Modifiers::NONE;
+        assert!((b.doc().forme.rotation - 90.0).abs() < 1e-9, "{}", b.doc().forme.rotation);
+        b.app.annuler_placement();
+        b.image(vec![]);
         // À côté du dessin : c'est la vue qui bouge.
         let vide = b.app.vue.a_l_ecran((5.0, 395.0));
         glisser(&mut b, vide, vide + egui::vec2(30.0, 20.0));

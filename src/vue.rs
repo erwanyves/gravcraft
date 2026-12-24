@@ -132,6 +132,12 @@ impl Cadre {
     }
 }
 
+/// Rotation tous les 15°. Ctrl et Maj restent admis : sous Linux, Alt+glisser
+/// est souvent pris par le bureau pour déplacer la fenêtre.
+fn crans(ui: &egui::Ui) -> bool {
+    ui.input(|i| i.modifiers.alt || i.modifiers.shift || i.modifiers.command)
+}
+
 /// Facteur d'agrandissement, proportions gardées, quand le coin `c` d'un
 /// encombrement `taille` est tiré de `d` (mm).
 fn facteur(c: Point, taille: Point, d: Point) -> f64 {
@@ -234,8 +240,7 @@ impl Vue {
         // Pendant une rotation, le dessin suit la souris.
         let angle = match (self.prise, dessin, rep.hover_pos().or(rep.interact_pointer_pos())) {
             (Some((Prise::Tour(_), depart)), Some(d), Some(s)) => {
-                let crans = ui.input(|i| i.modifiers.shift || i.modifiers.command);
-                Some((d.centre(), d.angle(self.en_mm(cadre, depart), self.en_mm(cadre, s), crans)))
+                Some((d.centre(), d.angle(self.en_mm(cadre, depart), self.en_mm(cadre, s), crans(ui))))
             }
             _ => None,
         };
@@ -354,7 +359,7 @@ impl Vue {
             return fini.then(|| Geste::Entourer(self.en_mm(rep.rect, depart), self.en_mm(rep.rect, ici)));
         }
         if let Prise::Tour(_) = prise {
-            let angle = dessin?.angle(self.en_mm(rep.rect, depart), self.en_mm(rep.rect, ici), maj);
+            let angle = dessin?.angle(self.en_mm(rep.rect, depart), self.en_mm(rep.rect, ici), crans(ui));
             return (fini && angle != 0.0).then_some(Geste::Pivoter(angle));
         }
         let d = self.ecart(depart, ici);

@@ -1,5 +1,5 @@
 {
   "windows": true,
   "linux": true,
-  "macos": false
+  "macos": true
 }

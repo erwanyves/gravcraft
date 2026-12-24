@@ -5,7 +5,7 @@
 //! La clé (assets/gravcraft.key.pub) est créée par premiere-publication.bat.
 //! Tant qu'elle n'existe pas, build.rs désactive la recherche.
 
-use cargo_packager_updater::{semver::Version, Config, Update, UpdaterBuilder, WindowsConfig, WindowsUpdateInstallMode};
+use cargo_packager_updater::{semver::Version, Config, Error, Update, UpdaterBuilder, WindowsConfig, WindowsUpdateInstallMode};
 use std::time::Duration;
 
 pub const PAGE: &str = "https://github.com/erwanyves/gravcraft/releases/latest";
@@ -58,10 +58,10 @@ pub fn chercher() -> Result<Option<Disponible>, String> {
         }),
     };
     let actuelle = Version::parse(env!("CARGO_PKG_VERSION")).map_err(|e| e.to_string())?;
-    let maj = UpdaterBuilder::new(actuelle, config)
-        .timeout(Duration::from_secs(20))
-        .build()
-        .and_then(|u| u.check())
-        .map_err(|e| e.to_string())?;
+    let maj = match UpdaterBuilder::new(actuelle, config).timeout(Duration::from_secs(20)).build().and_then(|u| u.check()) {
+        // Version publiée sans installeur pour ce système : rien à proposer.
+        Err(Error::TargetNotFound(_)) => None,
+        r => r.map_err(|e| e.to_string())?,
+    };
     Ok(maj.map(|maj| Disponible { version: maj.version.trim_start_matches('v').to_string(), maj }))
 }
