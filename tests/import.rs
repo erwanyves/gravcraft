@@ -1,6 +1,7 @@
 //! Import SVG et DXF, comparé à celui de l'application Python 0.1
 //! (tests/donnees/import.json, produit par outils/references_import.py).
 
+use gravcraft::noyau::calques::Coupe;
 use gravcraft::document::Document;
 use gravcraft::import::importer;
 use gravcraft::noyau::geometrie::{boite, chainer, longueur, Trajet};
@@ -111,10 +112,10 @@ fn trace_svg_mal_forme_signale() {
 fn echelle_position_et_zone() {
     let zone = (400.0, 400.0);
     // Aux dimensions exactes de la zone : accepté, sans déplacement.
-    let d = Document::ouvrir(&donnee("pleine_zone.svg"), zone).unwrap();
+    let d = Document::ouvrir(&donnee("pleine_zone.svg"), zone, &Coupe::default()).unwrap();
     assert!(d.dans_zone(zone) && d.messages.is_empty(), "{:?}", d.messages);
 
-    let mut d = Document::ouvrir(&donnee("sans_unite.dxf"), zone).unwrap();
+    let mut d = Document::ouvrir(&donnee("sans_unite.dxf"), zone, &Coupe::default()).unwrap();
     assert!(d.sans_unite);
     let points = |d: &Document| d.trajets().values().flatten().map(Vec::len).sum::<usize>();
     let n = points(&d);
@@ -129,11 +130,11 @@ fn echelle_position_et_zone() {
     // Fichier disparu : le document reste tel qu'il était.
     d.chemin = "absent.dxf".into();
     let avant = d.clone();
-    assert!(d.recharger(1.0, 1.0).is_err());
+    assert!(d.relire(&Coupe::default()).is_err());
     assert_eq!(d, avant);
 
     // Hors zone : ramené à l'origine, et dit.
-    let d = Document::ouvrir(&donnee("sans_unite.dxf"), (2.5, 2.5)).unwrap();
+    let d = Document::ouvrir(&donnee("sans_unite.dxf"), (2.5, 2.5), &Coupe::default()).unwrap();
     assert_eq!(d.position, (0.0, 0.0));
     assert!(d.messages.iter().any(|m| m.cle == "dessin_deplace"));
 }

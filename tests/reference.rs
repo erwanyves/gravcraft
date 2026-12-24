@@ -29,6 +29,7 @@ fn meme_gcode_que_le_noyau_python() {
             .iter()
             .map(|c| Calque {
                 couleur: c["couleur"].as_str().unwrap().into(),
+                nom: String::new(),
                 vitesse: c["vitesse"].as_f64().unwrap(),
                 puissance: c["puissance"].as_f64().unwrap(),
                 passes: c["passes"].as_u64().unwrap() as u32,

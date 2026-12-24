@@ -40,6 +40,19 @@ pub fn point_dans_polygone(p: Point, polygone: &[Point]) -> bool {
     dedans
 }
 
+/// Distance d'un point à une ligne brisée.
+pub fn distance_au_trajet(p: Point, trajet: &[Point]) -> f64 {
+    trajet
+        .windows(2)
+        .map(|s| {
+            let (a, d) = (s[0], (s[1].0 - s[0].0, s[1].1 - s[0].1));
+            let n2 = d.0 * d.0 + d.1 * d.1;
+            let t = if n2 == 0.0 { 0.0 } else { (((p.0 - a.0) * d.0 + (p.1 - a.1) * d.1) / n2).clamp(0.0, 1.0) };
+            distance(p, (a.0 + t * d.0, a.1 + t * d.1))
+        })
+        .fold(f64::INFINITY, f64::min)
+}
+
 /// (xmin, ymin, xmax, ymax) de tous les points.
 pub fn boite<'a>(trajets: impl IntoIterator<Item = &'a Trajet>) -> Option<(f64, f64, f64, f64)> {
     trajets.into_iter().flatten().fold(None, |b, &(x, y)| {
@@ -71,7 +84,12 @@ pub fn extremites_partagees(trajets: &[Trajet]) -> usize {
 /// est employée une fois et une seule. Un trajet fermé finit exactement sur
 /// son premier point.
 pub fn chainer(polylignes: &[Trajet]) -> Vec<Trajet> {
-    let morceaux: Vec<&Trajet> = polylignes.iter().filter(|p| p.len() >= 2).collect();
+    chainer_suivi(polylignes).into_iter().map(|c| c.0).collect()
+}
+
+/// Comme `chainer`, avec les rangs des polylignes qui composent chaque trajet.
+pub fn chainer_suivi(polylignes: &[Trajet]) -> Vec<(Trajet, Vec<usize>)> {
+    let (rangs, morceaux): (Vec<usize>, Vec<&Trajet>) = polylignes.iter().enumerate().filter(|(_, p)| p.len() >= 2).unzip();
     let tol = TOLERANCE_JONCTION;
 
     // 1. Sommets : chaque bout est rattaché au premier sommet connu à moins de
@@ -116,16 +134,18 @@ pub fn chainer(polylignes: &[Trajet]) -> Vec<Trajet> {
         *points.last_mut().unwrap() = sommets[fin];
         fin
     };
-    let suivre = |i: usize, depuis: usize, utilise: &mut Vec<bool>| -> Trajet {
+    let suivre = |i: usize, depuis: usize, utilise: &mut Vec<bool>| -> (Trajet, Vec<usize>) {
         utilise[i] = true;
+        let mut membres = vec![rangs[i]];
         let mut points = vec![sommets[depuis]];
         let mut courant = ajouter(&mut points, i, depuis);
         while incidences[courant].len() == 2 && courant != depuis {
             let Some(&j) = incidences[courant].iter().find(|&&j| !utilise[j]) else { break };
             utilise[j] = true;
+            membres.push(rangs[j]);
             courant = ajouter(&mut points, j, courant);
         }
-        points
+        (points, membres)
     };
 
     let mut trajets = Vec::new();

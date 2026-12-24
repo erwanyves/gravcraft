@@ -1,6 +1,6 @@
 [package]
 name = "gravcraft"
-version = "0.1.1"
+version = "0.2.0"
 edition = "2021"
 description = "Laser cutting and engraving for GRBL diode lasers: SVG/DXF, one layer per color, checked G-code"
 license = "LGPL-2.1-only"
@@ -10,7 +10,9 @@ eframe = { version = "0.32", default-features = false, features = ["default_font
 usvg = { version = "0.51", default-features = false, features = ["svgz"] }
 rfd = "0.15"
 serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
+# Un projet relu doit rendre les mêmes nombres, au dernier bit près.
+serde_json = { version = "1.0", features = ["float_roundtrip"] }
+base64 = "0.22"
 dirs = "6.0"
 log = "0.4"
 # Langue du système.

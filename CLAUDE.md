@@ -9,6 +9,14 @@ Application Rust (eframe/egui 0.32) pour lasers à diode sous GRBL. Yves compile
 - Un calcul périmé (dessin ou réglage modifié depuis) n'est ni affiché ni exporté.
 - Le noyau est un portage du noyau Python de l'atelier FreeCAD. `tests/reference.rs` compare les programmes ligne à ligne ; les données viennent de `outils/references.py` et `outils/references_import.py`. Tout changement voulu du G-code se décide avec Yves, puis se reporte des deux côtés.
 
+## Projets (`src/projet.rs`)
+
+- Critère de la 0.2 : un projet rouvert redonne exactement le même G-code. Tout ce qui influe sur le G-code doit donc être dans le fichier (et dans `Etat` et `Instantane` de `app.rs`), et `projet_rouvert_meme_gcode` doit le couvrir.
+- Tout champ lu est vérifié : la couleur d'un calque finit dans un commentaire du G-code. Un champ absent se refuse, il ne se remplace pas en silence.
+- Changement que les versions précédentes liraient mal : augmenter `VERSION`, et continuer à lire les anciens fichiers.
+- La fenêtre doit TOUJOURS pouvoir se fermer : la question « enregistrer ? » cède à la seconde demande de fermeture, avec une copie de secours.
+- La durée (`noyau/duree.rs`) suit le planificateur de GRBL 1.1. Elle n'existe pas dans le noyau Python ; `Statistiques::duree`, sans accélérations, reste pour la comparaison.
+
 ## Langues
 
 Textes dans `src/locales/fr.json` et `src/locales/en.json` : mêmes clés, mêmes `{noms}`. `GRAVCRAFT_LANG=en` force une langue.

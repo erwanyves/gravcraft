@@ -198,7 +198,8 @@ pub struct Statistiques {
     pub coupe: f64,
     /// mm.
     pub deplacement: f64,
-    /// s, SANS accélérations : elle sous-estime la durée réelle.
+    /// s, SANS accélérations, comme le noyau Python : borne basse. La durée
+    /// montrée vient de `duree::instants`.
     pub duree: f64,
 }
 

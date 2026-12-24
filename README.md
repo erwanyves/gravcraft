@@ -7,9 +7,12 @@ Cut and engrave with a GRBL diode laser: open an SVG or DXF drawing, set one lay
 ## Features
 
 - **SVG and DXF import** at real size, with a clear message for anything that cannot be converted (texts, images…).
-- **One layer per color**: power, speed, passes, order, laser mode (M4 dynamic or M3 constant), output on or off.
+- **Placement**: drag, resize, rotate, flip or align the drawing, with the mouse or exact values.
+- **One layer per color**, plus your own layers: select outlines and move them from one layer to another. For each layer: power, speed, passes, order, laser mode (M4 dynamic or M3 constant), output on or off.
 - **Checked G-code**: every program is read back before it is shown or saved. GravCraft refuses to export if the beam could stay on during a rapid move or if the job leaves the work area.
-- **Preview of the real path**, read from the G-code itself, with a slider to follow the job and an estimated duration.
+- **Preview of the real path**, read from the G-code itself, with a player to follow the job. The estimated time follows GRBL's own planner, using your machine's accelerations.
+- **Projects**: one `.gravcraft` file holds the drawing, the layers, the machine and your notes. Reopened, it gives back exactly the same G-code. Unsaved work is recovered after a crash.
+- **Material library**, default layer settings, and several machines.
 
 GravCraft does not drive the laser: send the exported file with your usual GRBL sender. **Never leave a running laser unattended, and always wear suitable eye protection.**
 

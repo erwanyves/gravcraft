@@ -6,6 +6,7 @@
 //! des cas produits par le noyau Python (`outils/references.py`).
 
 pub mod calques;
+pub mod duree;
 pub mod gcode;
 pub mod geometrie;
 pub mod lecteur;

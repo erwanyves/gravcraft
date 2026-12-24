@@ -14,6 +14,10 @@ use std::path::Path;
 pub struct Importe {
     /// (couleur `#RRGGBB`, polylignes), dans l'ordre du fichier.
     pub traces: Vec<(String, Vec<Trajet>)>,
+    /// Numéro de chaque polyligne de `traces`. Il compte aussi les polylignes
+    /// écartées, et reste donc le même à toutes les échelles.
+    pub numeros: Vec<Vec<usize>>,
+    lues: usize,
     pub messages: Vec<Message>,
     /// DXF qui ne déclare pas son unité : `unite_mm` a servi.
     pub sans_unite: bool,
@@ -26,24 +30,40 @@ pub fn extension(chemin: &Path) -> Option<&'static str> {
     EXTENSIONS.into_iter().find(|x| *x == e)
 }
 
+/// Lit le fichier du disque.
+pub fn importer(chemin: &Path, tolerance: f64, unite_mm: f64) -> Result<Importe, Message> {
+    importer_octets(chemin, &lire_octets(chemin)?, tolerance, unite_mm)
+}
+
+fn nom(chemin: &Path) -> String {
+    chemin.file_name().unwrap_or_default().to_string_lossy().into_owned()
+}
+
+fn illisible(chemin: &Path, erreur: String) -> Message {
+    Message::new("import_illisible").avec("fichier", nom(chemin)).avec("erreur", erreur)
+}
+
+pub fn lire_octets(chemin: &Path) -> Result<Vec<u8>, Message> {
+    if extension(chemin).is_none() {
+        return Err(Message::new("import_format").avec("fichier", nom(chemin)));
+    }
+    std::fs::read(chemin).map_err(|e| illisible(chemin, e.to_string()))
+}
+
+/// Contenu déjà lu ; `chemin` ne donne que le nom et le format.
 /// `tolerance` : écart maximal (mm) entre une courbe et ses segments.
 /// `unite_mm` : valeur en mm d'une unité, pour un DXF qui ne la déclare pas.
-pub fn importer(chemin: &Path, tolerance: f64, unite_mm: f64) -> Result<Importe, Message> {
-    let fichier = chemin.file_name().unwrap_or_default().to_string_lossy().into_owned();
-    let illisible = |erreur: String| {
-        Message::new("import_illisible").avec("fichier", &fichier).avec("erreur", erreur)
-    };
+pub fn importer_octets(chemin: &Path, octets: &[u8], tolerance: f64, unite_mm: f64) -> Result<Importe, Message> {
     let Some(genre) = extension(chemin) else {
-        return Err(Message::new("import_format").avec("fichier", &fichier));
+        return Err(Message::new("import_format").avec("fichier", nom(chemin)));
     };
-    let octets = std::fs::read(chemin).map_err(|e| illisible(e.to_string()))?;
     let mut r = match genre {
-        "dxf" => dxf::lire(&octets, tolerance, unite_mm),
-        _ => svg::lire(&octets, tolerance),
+        "dxf" => dxf::lire(octets, tolerance, unite_mm),
+        _ => svg::lire(octets, tolerance),
     }
     .map_err(|e| match e {
-        Erreur::Texte(t) => illisible(t),
-        Erreur::Message(m) => m.avec("fichier", &fichier),
+        Erreur::Texte(t) => illisible(chemin, t),
+        Erreur::Message(m) => m.avec("fichier", nom(chemin)),
     })?;
     if r.traces.is_empty() {
         r.messages.push(Message::new("import_vide"));
@@ -101,8 +121,9 @@ fn aplatir(point: impl Fn(f64) -> Point, tolerance: f64, parts: usize) -> Trajet
 /// mm : usvg calcule en simple précision, et 400,00003 mm sortirait d'une
 /// zone de 400.
 fn ajouter(r: &mut Importe, couleur: String, polylignes: Vec<Trajet>) -> Result<(), Erreur> {
-    let mut propres = Vec::new();
+    let (mut propres, mut numeros) = (Vec::new(), Vec::new());
     for pl in polylignes {
+        r.lues += 1;
         let mut nette: Trajet = pl.iter().map(|p| ((p.0 * 1e4).round() / 1e4, (p.1 * 1e4).round() / 1e4)).collect();
         if nette.iter().any(|p| !(p.0.is_finite() && p.1.is_finite() && p.0.abs() < 1e9 && p.1.abs() < 1e9)) {
             return Err(Erreur::Message(Message::new("import_non_fini")));
@@ -110,10 +131,12 @@ fn ajouter(r: &mut Importe, couleur: String, polylignes: Vec<Trajet>) -> Result<
         nette.dedup();
         if nette.len() >= 2 {
             propres.push(nette);
+            numeros.push(r.lues - 1);
         }
     }
     if !propres.is_empty() {
         r.traces.push((couleur, propres));
+        r.numeros.push(numeros);
     }
     Ok(())
 }

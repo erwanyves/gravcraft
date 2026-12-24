@@ -31,12 +31,17 @@ pub enum Mode {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Machine {
+    pub nom: String,
     /// `$30` de GRBL.
     pub s_max: f64,
     pub largeur: f64,
     pub hauteur: f64,
-    /// mm/min, pour l'estimation de durée.
+    /// mm/min : `$110` et `$111`, pour l'estimation de durée.
     pub vitesse_deplacement: f64,
+    /// mm/s² : `$120` et `$121`, pour l'estimation de durée.
+    pub acceleration: f64,
+    /// mm : `$11`, pour l'estimation de durée.
+    pub ecart_jonction: f64,
     pub mode_puissance: Mode,
     pub annuler_g92: bool,
 }
@@ -44,13 +49,32 @@ pub struct Machine {
 impl Default for Machine {
     fn default() -> Self {
         Machine {
+            nom: String::new(),
             s_max: 1000.0,
             largeur: 400.0,
             hauteur: 400.0,
             vitesse_deplacement: 3000.0,
+            acceleration: 500.0,
+            ecart_jonction: 0.01,
             mode_puissance: Mode::M4,
             annuler_g92: false,
         }
+    }
+}
+
+impl Machine {
+    /// Valeurs plausibles, relues d'un fichier.
+    pub fn valide(&self) -> bool {
+        [self.s_max, self.largeur, self.hauteur, self.vitesse_deplacement, self.acceleration]
+            .iter()
+            .all(|v| (1.0..=1e6).contains(v))
+            && (0.0..=10.0).contains(&self.ecart_jonction)
+    }
+
+    /// Les deux machines donnent-elles le même G-code ?
+    pub fn meme_gcode(&self, autre: &Machine) -> bool {
+        let cle = |m: &Machine| (m.s_max, m.largeur, m.hauteur, m.mode_puissance, m.annuler_g92);
+        cle(self) == cle(autre)
     }
 }
 

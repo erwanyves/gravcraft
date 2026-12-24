@@ -95,6 +95,8 @@ mod tests {
             include_str!("vue.rs"),
             include_str!("document.rs"),
             include_str!("reglages.rs"),
+            include_str!("projet.rs"),
+            include_str!("matieres.rs"),
             include_str!("import/mod.rs"),
             include_str!("import/svg.rs"),
             include_str!("import/dxf.rs"),
