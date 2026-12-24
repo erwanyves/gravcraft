@@ -1,0 +1,28 @@
+# Compilation
+/target/
+/dist/
+/outils/publier/target/
+/Publier GravCraft.exe
+compilation.log
+compilation-publier.log
+installeur.log
+publier.log
+
+# Ancienne version Python, gardée sur le disque seulement
+/version-python/
+/_sauvegardes/
+
+# Secrets : jamais dans le dépôt
+*.key
+.env
+
+# Fichiers de l'outil Craft Anything
+craft.json
+feed.json
+transcript.json
+usage.json
+build-activity.log
+/inbox/
+/pinned/
+/capture/
+/reference/

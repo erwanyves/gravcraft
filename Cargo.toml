@@ -1,0 +1,52 @@
+[package]
+name = "gravcraft"
+version = "0.1.0"
+edition = "2021"
+description = "Laser cutting and engraving for GRBL diode lasers: SVG/DXF, one layer per color, checked G-code"
+license = "LGPL-2.1-only"
+
+[dependencies]
+eframe = { version = "0.32", default-features = false, features = ["default_fonts", "glow", "x11", "wayland"] }
+usvg = { version = "0.51", default-features = false, features = ["svgz"] }
+rfd = "0.15"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+dirs = "6.0"
+log = "0.4"
+# Langue du système.
+sys-locale = "0.3"
+cargo-packager-updater = "0.2.3"
+
+[build-dependencies]
+winresource = "0.1"
+
+[profile.dev]
+opt-level = 1
+
+[profile.release]
+opt-level = 2
+lto = "thin"
+codegen-units = 1
+strip = true
+
+# Installeurs (cargo-packager) : .exe sous Windows, .dmg sous macOS, .deb/.AppImage sous Linux.
+[package.metadata.packager]
+product-name = "GravCraft"
+identifier = "be.yvesg.gravcraft"
+publisher = "Yves G."
+category = "GraphicsAndDesign"
+icons = ["assets/gravcraft-512.png", "assets/gravcraft.png", "assets/gravcraft.ico", "assets/gravcraft.icns"]
+before-packaging-command = "cargo build --release"
+out-dir = "dist"
+binaries = [{ path = "gravcraft", main = true }]
+
+[package.metadata.packager.nsis]
+# Modèle repris de Papier : programme dans %LOCALAPPDATA%\Programs\GravCraft.
+template = "packaging/installer.nsi"
+languages = ["French", "English"]
+
+[package.metadata.packager.deb]
+depends = ["libgtk-3-0", "libxkbcommon0"]
+
+[package.metadata.packager.macos]
+minimum-system-version = "11.0"

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400" xmlns:c2pa="http://c2pa.org/manifest">
+<title>GravCraft</title>
+<defs>
+<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232a3a"/><stop offset="1" stop-color="#0d1018"/></linearGradient>
+<linearGradient id="g" x1=".1" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#ffc24d"/><stop offset=".45" stop-color="#ff6a2b"/><stop offset="1" stop-color="#d3204f"/></linearGradient>
+<radialGradient id="h"><stop offset="0" stop-color="#fff3d6"/><stop offset=".3" stop-color="#ffc766" stop-opacity=".75"/><stop offset="1" stop-color="#ff6a2b" stop-opacity="0"/></radialGradient>
+<linearGradient id="b" gradientUnits="userSpaceOnUse" x1="552" y1="0" x2="2000" y2="0"><stop offset="0" stop-color="#fff6e3"/><stop offset="1" stop-color="#ff6a2b" stop-opacity="0"/></linearGradient></defs>
+<rect width="720" height="400" fill="url(#f)"/>
+<g stroke="#fff" stroke-opacity=".04"><path d="M40 0V400"/><path d="M80 0V400"/><path d="M120 0V400"/><path d="M160 0V400"/><path d="M200 0V400"/><path d="M240 0V400"/><path d="M280 0V400"/><path d="M320 0V400"/><path d="M360 0V400"/><path d="M400 0V400"/><path d="M440 0V400"/><path d="M480 0V400"/><path d="M520 0V400"/><path d="M560 0V400"/><path d="M600 0V400"/><path d="M640 0V400"/><path d="M680 0V400"/><path d="M0 40H720"/><path d="M0 80H720"/><path d="M0 120H720"/><path d="M0 160H720"/><path d="M0 200H720"/><path d="M0 240H720"/><path d="M0 280H720"/><path d="M0 320H720"/><path d="M0 360H720"/></g>
+<g transform="translate(180 172) scale(0.36) translate(-512 -512)">
+
+
+
+<path d="M748.3 299.2 A318 318 0 1 0 830.0 512.0 L552 512 L552 630 L680 630 A186 186 0 1 1 616.0 357.8 Z" fill="url(#g)"/>
+<circle cx="552" cy="512" r="150" fill="url(#h)"/>
+<path d="M552 512H3400" stroke="url(#b)" stroke-width="26"/>
+<g stroke="#ffd9a0" stroke-width="13" stroke-linecap="round"><path d="M489.2 472.8L443.4 444.2"/><path d="M474.0 512.0L434.0 512.0"/><path d="M489.2 551.2L443.4 579.8"/></g>
+<circle cx="552" cy="512" r="40" fill="#fff"/>
+</g>
+<text x="318" y="150" font-family="Ubuntu,Inter,'Open Sans','DejaVu Sans',sans-serif" font-size="58" font-weight="700" fill="#fff">Grav<tspan fill="#ff8a3a">Craft</tspan></text>
+</svg>

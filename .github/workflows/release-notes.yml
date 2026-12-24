@@ -1,0 +1,28 @@
+# Met le libellé anglais de historique.txt (le même que CHANGELOG.md) dans les notes
+# de chaque Release déjà publiée sur GitHub. Se lance seul quand historique.txt change
+# sur main (donc à chaque publication), ou à la main (Actions › Release notes › Run workflow).
+# Une Release pas encore créée est ignorée : release.yml lui donne ce texte à sa création.
+name: Release notes
+
+on:
+  push:
+    branches: [main]
+    paths: [historique.txt]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-notes
+  cancel-in-progress: false
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Update the notes of every Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/notes_releases.py historique.txt --sync

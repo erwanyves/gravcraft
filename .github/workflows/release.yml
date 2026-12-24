@@ -1,0 +1,170 @@
+# Compile GravCraft sur les systèmes cochés (publication.json : Windows, Linux, macOS), signe les installeurs et publie la Release
+# avec latest.json (lu par GravCraft pour proposer les mises à jour).
+# Déclenchement : « Publier GravCraft » ou publier.bat <version>  (pousse un tag vX.Y.Z).
+# Compléter une version déjà publiée (par exemple avec macOS, si GitHub manquait de machines) :
+# lancement manuel (depuis main) avec tag=vX.Y.Z, systemes=macos et completer coché. Le code
+# du tag est construit pour ce seul système, puis ajouté à la Release existante ;
+# latest.json garde les autres systèmes.
+# Secrets requis : CARGO_PACKAGER_SIGN_PRIVATE_KEY et CARGO_PACKAGER_SIGN_PRIVATE_KEY_PASSWORD
+name: Installers
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version à construire (vX.Y.Z). Vide : la branche ou le tag choisi ci-dessus"
+        required: false
+        default: ""
+      systemes:
+        description: "Systèmes à construire, séparés par des virgules (windows,linux,macos). Vide : publication.json"
+        required: false
+        default: ""
+      completer:
+        description: "Ajouter à la Release existante au lieu de la créer"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+env:
+  # Tag de la version : celui envoyé, ou celui demandé au lancement manuel.
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  # Systèmes cochés dans « Publier GravCraft » (fichier publication.json).
+  choix:
+    runs-on: ubuntu-latest
+    outputs:
+      matrice: ${{ steps.matrice.outputs.matrice }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: matrice
+        env:
+          SYSTEMES: ${{ inputs.systemes }}
+        run: python3 scripts/matrice.py publication.json "$SYSTEMES" >> "$GITHUB_OUTPUT"
+
+  installeurs:
+    needs: choix
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.choix.outputs.matrice) }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      # Le code de la version ; les scripts des autres jobs viennent du workflow lancé.
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libxkbcommon-dev libgl1-mesa-dev libfuse2
+
+      - name: Install cargo-packager
+        run: cargo install cargo-packager --version 0.11.8 --locked
+
+      - name: Tests
+        run: cargo test --release
+
+      # cargo-packager télécharge AppRun avec le mode 0764, puis le copie dans l'AppImage
+      # en 0744 ; depuis novembre 2026, appimagetool refuse un AppRun que les autres
+      # utilisateurs ne peuvent pas exécuter. On le dépose nous-mêmes en 0755 :
+      # cargo-packager ne retélécharge pas un outil déjà présent.
+      - name: Make AppRun executable for everyone (AppImage)
+        if: runner.os == 'Linux'
+        run: |
+          outils="$HOME/.cache/.cargo-packager/AppImage"
+          mkdir -p "$outils"
+          curl -fsSL -o "$outils/AppRun-x86_64" https://github.com/tauri-apps/binary-releases/releases/download/apprun-old/AppRun-x86_64
+          chmod 755 "$outils/AppRun-x86_64"
+
+      - name: Build and sign the installers
+        env:
+          CARGO_PACKAGER_SIGN_PRIVATE_KEY: ${{ secrets.CARGO_PACKAGER_SIGN_PRIVATE_KEY }}
+          CARGO_PACKAGER_SIGN_PRIVATE_KEY_PASSWORD: ${{ secrets.CARGO_PACKAGER_SIGN_PRIVATE_KEY_PASSWORD }}
+        run: cargo packager --release --formats ${{ matrix.formats }}
+
+      - name: Keep the installers
+        uses: actions/upload-artifact@v6
+        with:
+          name: gravcraft-${{ runner.os }}
+          path: |
+            dist/*.exe
+            dist/*.dmg
+            dist/*.app.tar.gz
+            dist/*.deb
+            dist/*.AppImage
+            dist/*.sig
+          if-no-files-found: error
+
+  # Une seule publication, une fois tous les systèmes terminés.
+  publier:
+    needs: installeurs
+    if: startsWith(github.ref, 'refs/tags/') || inputs.completer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Release notes (tag message)
+        id: notes
+        run: |
+          git fetch --tags --force
+          {
+            echo 'texte<<FIN_NOTES'
+            git for-each-ref "refs/tags/${TAG}" --format='%(contents)'
+            echo 'FIN_NOTES'
+          } >> "$GITHUB_OUTPUT"
+
+      # Texte de la Release sur GitHub : le libellé anglais de historique.txt
+      # (comme CHANGELOG.md), sinon le message du tag.
+      - name: Release notes (English, from historique.txt)
+        id: anglais
+        run: |
+          texte="$(python3 scripts/notes_releases.py historique.txt "${TAG}")"
+          if [ -z "$texte" ]; then texte="$(git for-each-ref "refs/tags/${TAG}" --format='%(contents)')"; fi
+          {
+            echo 'texte<<FIN_NOTES'
+            echo "$texte"
+            echo 'FIN_NOTES'
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v7
+        with:
+          path: installeurs
+          merge-multiple: true
+
+      # Complément : on repart du latest.json déjà publié, pour garder les autres systèmes.
+      - name: Fetch latest.json from the Release
+        if: inputs.completer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "${TAG}" --pattern latest.json --dir precedent
+
+      - name: Generate latest.json
+        env:
+          NOTES: ${{ steps.notes.outputs.texte }}
+          PRECEDENT: ${{ inputs.completer && 'precedent/latest.json' || '' }}
+        run: python3 scripts/latest_json.py installeurs "${GITHUB_REPOSITORY}" "${TAG}" "$NOTES"
+
+      - name: Add to the existing Release
+        if: inputs.completer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${TAG}" installeurs/* --clobber
+
+      - uses: softprops/action-gh-release@v3
+        if: ${{ !inputs.completer }}
+        with:
+          name: GravCraft ${{ env.TAG }}
+          body: ${{ steps.anglais.outputs.texte }}
+          generate_release_notes: true
+          files: installeurs/*

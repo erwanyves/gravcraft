@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="48 48 928 928" width="1024" height="1024" xmlns:c2pa="http://c2pa.org/manifest">
+<title>GravCraft</title>
+<defs>
+<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232a3a"/><stop offset="1" stop-color="#0d1018"/></linearGradient>
+<linearGradient id="g" x1=".1" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#ffc24d"/><stop offset=".45" stop-color="#ff6a2b"/><stop offset="1" stop-color="#d3204f"/></linearGradient>
+<radialGradient id="h"><stop offset="0" stop-color="#fff3d6"/><stop offset=".3" stop-color="#ffc766" stop-opacity=".75"/><stop offset="1" stop-color="#ff6a2b" stop-opacity="0"/></radialGradient>
+</defs>
+<rect x="48" y="48" width="928" height="928" rx="212" fill="url(#f)"/>
+<rect x="53" y="53" width="918" height="918" rx="207" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="10"/>
+
+<path transform="translate(512 512) scale(1.14) translate(-512 -512)" d="M748.3 299.2 A318 318 0 1 0 830.0 512.0 L552 512 L552 630 L680 630 A186 186 0 1 1 616.0 357.8 Z" fill="url(#g)"/>
+<circle cx="552" cy="512" r="202" fill="url(#h)"/>
+<path d="M552 512H976" stroke="#fff6e3" stroke-width="44"/>
+
+<circle cx="552" cy="512" r="54" fill="#fff"/>
+</svg>

@@ -1,0 +1,485 @@
+{
+ "entites.dxf": {
+  "messages": [],
+  "couleurs": {
+   "#FF0000": {
+    "polylignes": 2,
+    "boite": [
+     0.0,
+     0.0,
+     10.0,
+     5.0
+    ],
+    "longueur": 15.0,
+    "trajets": 1
+   },
+   "#0000FF": {
+    "polylignes": 1,
+    "boite": [
+     15.0,
+     15.0,
+     25.0,
+     25.0
+    ],
+    "longueur": 31.41954426343825,
+    "trajets": 1
+   },
+   "#00FF00": {
+    "polylignes": 1,
+    "boite": [
+     54.0,
+     13.071796769724491,
+     57.99932440188462,
+     25.65685424949238
+    ],
+    "longueur": 14.66034550986781,
+    "trajets": 1
+   },
+   "#FF7F00": {
+    "polylignes": 1,
+    "boite": [
+     -57.878462024097665,
+     47.263838853394645,
+     -41.99982358957392,
+     58.00013050569151
+    ],
+    "longueur": 26.529125309666473,
+    "trajets": 1
+   },
+   "#123456": {
+    "polylignes": 1,
+    "boite": [
+     -0.30029296875000355,
+     55.0,
+     25.0,
+     80.0
+    ],
+    "longueur": 79.12625351044478,
+    "trajets": 1
+   },
+   "#FF00FF": {
+    "polylignes": 1,
+    "boite": [
+     59.999999999999986,
+     -5.0,
+     80.0,
+     20.0
+    ],
+    "longueur": 73.13481453087364,
+    "trajets": 1
+   },
+   "#336699": {
+    "polylignes": 1,
+    "boite": [
+     90.0,
+     0.0,
+     99.0,
+     5.0
+    ],
+    "longueur": 13.474192049298324,
+    "trajets": 1
+   },
+   "#FFFF00": {
+    "polylignes": 1,
+    "boite": [
+     0.0,
+     0.0,
+     40.0,
+     17.50698757171631
+    ],
+    "longueur": 54.311095923224435,
+    "trajets": 1
+   },
+   "#00FFFF": {
+    "polylignes": 1,
+    "boite": [
+     100.0,
+     0.0,
+     116.43459233089038,
+     20.0
+    ],
+    "longueur": 42.368963075034436,
+    "trajets": 1
+   },
+   "#808080": {
+    "polylignes": 1,
+    "boite": [
+     39.80009469938531,
+     83.59688238962656,
+     60.19990530061469,
+     96.40311761037344
+    ],
+    "longueur": 52.18001488365612,
+    "trajets": 1
+   },
+   "#C0C0C0": {
+    "polylignes": 1,
+    "boite": [
+     83.58721175954912,
+     85.0000091055004,
+     100.0711309222416,
+     89.65583300246934
+    ],
+    "longueur": 22.36912197594064,
+    "trajets": 1
+   },
+   "#FF7F7F": {
+    "polylignes": 1,
+    "boite": [
+     119.99988061315355,
+     86.99980200414305,
+     135.40302305868138,
+     92.27040748592378
+    ],
+    "longueur": 20.76919880572567,
+    "trajets": 1
+   }
+  },
+  "details": []
+ },
+ "entites_r12.dxf": {
+  "messages": [
+   "dxf_sans_unite"
+  ],
+  "couleurs": {
+   "#FF0000": {
+    "polylignes": 1,
+    "boite": [
+     0.0,
+     -5.0,
+     10.0,
+     9.0
+    ],
+    "longueur": 24.709772131719124,
+    "trajets": 1
+   },
+   "#0000FF": {
+    "polylignes": 1,
+    "boite": [
+     3.0,
+     3.0,
+     7.0,
+     7.0
+    ],
+    "longueur": 12.566870076584456,
+    "trajets": 1
+   }
+  },
+  "details": [
+   null
+  ]
+ },
+ "blocs.dxf": {
+  "messages": [
+   "dxf_masques"
+  ],
+  "couleurs": {
+   "#FF0000": {
+    "polylignes": 6,
+    "boite": [
+     55.11039884047639,
+     20.493209896046512,
+     166.56394115108452,
+     107.01474945192537
+    ],
+    "longueur": 95.99999999999996,
+    "trajets": 6
+   },
+   "#00FF00": {
+    "polylignes": 18,
+    "boite": [
+     53.59293705163888,
+     15.854240277031463,
+     163.33453754624068,
+     126.49136937622131
+    ],
+    "longueur": 239.67361790640265,
+    "trajets": 18
+   },
+   "#FF7F00": {
+    "polylignes": 13,
+    "boite": [
+     18.0,
+     -1.6363089332690086,
+     162.97200649436957,
+     122.10067946638036
+    ],
+    "longueur": 134.72546064527623,
+    "trajets": 13
+   },
+   "#0000FF": {
+    "polylignes": 1,
+    "boite": [
+     17.0,
+     -1.0,
+     21.0,
+     -1.0
+    ],
+    "longueur": 4.0,
+    "trajets": 1
+   },
+   "#000000": {
+    "polylignes": 1,
+    "boite": [
+     18.0,
+     0.0,
+     20.0,
+     2.0
+    ],
+    "longueur": 6.283435038292227,
+    "trajets": 1
+   }
+  },
+  "details": [
+   15
+  ]
+ },
+ "ecartes.dxf": {
+  "messages": [
+   "dxf_ecartes",
+   "dxf_non_plans"
+  ],
+  "couleurs": {
+   "#000000": {
+    "polylignes": 1,
+    "boite": [
+     0.0,
+     0.0,
+     30.0,
+     0.0
+    ],
+    "longueur": 30.0,
+    "trajets": 1
+   }
+  },
+  "details": [
+   "HATCH × 1, MTEXT × 1, POINT × 1, TEXT × 1",
+   1
+  ]
+ },
+ "pouces.dxf": {
+  "messages": [],
+  "couleurs": {
+   "#000000": {
+    "polylignes": 1,
+    "boite": [
+     25.400000000101603,
+     25.400000000101603,
+     76.20000000030481,
+     76.20000000030481
+    ],
+    "longueur": 159.61429360667802,
+    "trajets": 1
+   }
+  },
+  "details": []
+ },
+ "sans_unite.dxf": {
+  "messages": [
+   "dxf_sans_unite"
+  ],
+  "couleurs": {
+   "#000000": {
+    "polylignes": 1,
+    "boite": [
+     1.0,
+     1.0,
+     3.0,
+     3.0
+    ],
+    "longueur": 6.283435038292228,
+    "trajets": 1
+   }
+  },
+  "details": [
+   null
+  ]
+ },
+ "courbes.svg": {
+  "messages": [],
+  "couleurs": {
+   "#FF0000": {
+    "polylignes": 1,
+    "boite": [
+     52.310433860917925,
+     30.024075912218393,
+     107.97054939861282,
+     53.061166884342434
+    ],
+    "longueur": 228.4886268858169,
+    "trajets": 1
+   },
+   "#0000FF": {
+    "polylignes": 3,
+    "boite": [
+     19.299389787176974,
+     18.0,
+     54.772600754526664,
+     77.0
+    ],
+    "longueur": 129.24448280505868,
+    "trajets": 3
+   },
+   "#00FF00": {
+    "polylignes": 3,
+    "boite": [
+     0.0,
+     5.0,
+     56.00000000000001,
+     29.999999999999993
+    ],
+    "longueur": 41.736689073602996,
+    "trajets": 3
+   },
+   "#808000": {
+    "polylignes": 1,
+    "boite": [
+     100.00000000000001,
+     60.0,
+     110.00000000000001,
+     70.0
+    ],
+    "longueur": 32.3606797749979,
+    "trajets": 1
+   }
+  },
+  "details": []
+ },
+ "styles.svg": {
+  "messages": [],
+  "couleurs": {
+   "#FF0000": {
+    "polylignes": 1,
+    "boite": [
+     20.0,
+     20.0,
+     30.0,
+     30.0
+    ],
+    "longueur": 40.0,
+    "trajets": 1
+   },
+   "#00FF00": {
+    "polylignes": 1,
+    "boite": [
+     60.0,
+     34.0,
+     66.0,
+     40.0
+    ],
+    "longueur": 18.848140400257698,
+    "trajets": 1
+   },
+   "#0000FF": {
+    "polylignes": 1,
+    "boite": [
+     0.0,
+     10.0,
+     50.00000000000001,
+     50.0
+    ],
+    "longueur": 64.03124237432849,
+    "trajets": 1
+   },
+   "#ABCDEF": {
+    "polylignes": 1,
+    "boite": [
+     70.0,
+     12.0,
+     78.0,
+     20.0
+    ],
+    "longueur": 32.0,
+    "trajets": 1
+   },
+   "#000000": {
+    "polylignes": 1,
+    "boite": [
+     1.0,
+     17.0,
+     4.0,
+     20.0
+    ],
+    "longueur": 12.0,
+    "trajets": 1
+   },
+   "#800080": {
+    "polylignes": 1,
+    "boite": [
+     80.0,
+     41.0,
+     90.00000000000001,
+     45.0
+    ],
+    "longueur": 10.770329614269022,
+    "trajets": 1
+   }
+  },
+  "details": []
+ },
+ "ecartes.svg": {
+  "messages": [
+   "svg_decoupe",
+   "svg_image",
+   "svg_invisible",
+   "svg_texte"
+  ],
+  "couleurs": {
+   "#FF0000": {
+    "polylignes": 1,
+    "boite": [
+     0.0,
+     40.0,
+     40.0,
+     80.0
+    ],
+    "longueur": 160.0,
+    "trajets": 1
+   }
+  },
+  "details": [
+   1,
+   1,
+   2,
+   1
+  ]
+ },
+ "sans_unite.svg": {
+  "messages": [
+   "svg_sans_unite"
+  ],
+  "couleurs": {
+   "#FF0000": {
+    "polylignes": 1,
+    "boite": [
+     0.0,
+     1.0583333333333336,
+     25.4,
+     26.458333333333332
+    ],
+    "longueur": 50.8,
+    "trajets": 1
+   }
+  },
+  "details": [
+   null
+  ]
+ },
+ "pleine_zone.svg": {
+  "messages": [],
+  "couleurs": {
+   "#FF0000": {
+    "polylignes": 1,
+    "boite": [
+     0.0,
+     -5.684341886080802e-14,
+     400.00000000000006,
+     400.0
+    ],
+    "longueur": 1600.0000000000002,
+    "trajets": 1
+   }
+  },
+  "details": []
+ }
+}
