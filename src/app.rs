@@ -1047,12 +1047,14 @@ impl App {
         ui.horizontal(|ui| {
             choisir_ancre(ui, &mut self.ancre);
             ui.vertical(|ui| {
-                ui.label(tr("ancre_aide"));
+                ui.label(remplir(tr("ancre_choisie"), &[("point", nom_ancre(self.ancre).into())]))
+                    .on_hover_text(tr("ancre_bulle"));
+                ui.weak(tr("ancre_aide"));
                 ui.horizontal(|ui| {
                     if ui.button(tr("caler")).on_hover_text(tr("caler_aide")).clicked() {
                         d.caler(self.ancre, zone);
                     }
-                    if ui.button(tr("centrer")).clicked() {
+                    if ui.button(tr("centrer")).on_hover_text(tr("centrer_aide")).clicked() {
                         d.caler((0.5, 0.5), zone);
                     }
                 });
@@ -1710,16 +1712,38 @@ fn ajouter_extension(chemin: &Path, extension: &str) -> PathBuf {
     nom.into()
 }
 
-/// Neuf points : coins, milieux des bords, centre.
+/// Plan du dessin et ses neuf points : coins, milieux des côtés, centre.
 fn choisir_ancre(ui: &mut egui::Ui, ancre: &mut Point) {
-    egui::Grid::new("ancre").spacing([2.0, 0.0]).min_col_width(0.0).show(ui, |ui| {
+    // Contour du dessin, passant par les huit points du bord ; peint dessous.
+    let contour = ui.painter().add(egui::Shape::Noop);
+    let mut bord = egui::Rect::NOTHING;
+    egui::Grid::new("ancre").spacing([8.0, 2.0]).min_col_width(0.0).show(ui, |ui| {
         for y in [1.0, 0.5, 0.0] {
             for x in [0.0, 0.5, 1.0] {
-                ui.radio_value(ancre, (x, y), "");
+                let r = ui.radio_value(ancre, (x, y), "");
+                // Le rond est à gauche de sa case, qui garde la place d'un texte.
+                bord.extend_with(r.rect.left_center() + egui::vec2(ui.spacing().icon_width / 2.0, 0.0));
+                r.on_hover_ui(|ui| {
+                    ui.set_max_width(320.0);
+                    ui.strong(nom_ancre((x, y)));
+                    ui.label(tr("ancre_bulle"));
+                });
             }
             ui.end_row();
         }
     });
+    let trait_ = egui::Stroke::new(1.5_f32, ui.visuals().weak_text_color());
+    ui.painter().set(contour, egui::Shape::rect_stroke(bord, 0.0, trait_, egui::StrokeKind::Middle));
+}
+
+fn nom_ancre((x, y): Point) -> &'static str {
+    let rang = |v: f64| (v * 2.0).round() as usize;
+    let noms = [
+        ["ancre_bas_gauche", "ancre_bas", "ancre_bas_droite"],
+        ["ancre_gauche", "ancre_centre", "ancre_droite"],
+        ["ancre_haut_gauche", "ancre_haut", "ancre_haut_droite"],
+    ];
+    tr(noms[rang(y)][rang(x)])
 }
 
 fn cote(v: &mut f64) -> DragValue<'_> {

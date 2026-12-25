@@ -4,7 +4,11 @@ All versions of GravCraft, newest first. Installers are on the [Releases](https:
 
 <!-- Generated from historique.txt by "Publier GravCraft" (or publier.bat) at each release: do not edit by hand. -->
 
-## [0.2.1](https://github.com/erwanyves/gravcraft/releases/tag/v0.2.1) – 2026-12-24
+## [0.2.2](https://github.com/erwanyves/gravcraft/releases/tag/v0.2.2) – 2026-12-25
+
+The reference point is easier to understand: its nine points are drawn on an outline of the drawing, the chosen one is named, and hovering explains what it does.
+
+## [0.2.1](https://github.com/erwanyves/gravcraft/releases/tag/v0.2.1) – 2026-12-25
 
 When a new version is available, the banner now links to what's new and lets you skip that version; "Check now" in the About window looks for one at any time. While rotating the drawing with the mouse, hold Alt to turn in 15° steps.
 

@@ -1,6 +1,6 @@
 [package]
 name = "gravcraft"
-version = "0.2.1"
+version = "0.2.2"
 edition = "2021"
 description = "Laser cutting and engraving for GRBL diode lasers: SVG/DXF, one layer per color, checked G-code"
 license = "LGPL-2.1-only"
